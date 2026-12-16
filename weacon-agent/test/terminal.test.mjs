@@ -201,8 +201,21 @@ test('task terminal survives browser disconnect and agent restart until explicit
     await waitForTmuxPaneMode(tmuxSession, '1');
     firstSocket.send(JSON.stringify({ type: 'input', data: 'q' }));
     await waitForTmuxPaneMode(tmuxSession, '0');
-    firstSocket.send(JSON.stringify({ type: 'input', data: `sleep 1; echo DETACHED_OUTPUT; echo done > '${marker}'\n` }));
+    // The tmux client may exit before it forwards buffered input. Wait for the
+    // shell to start, then let it finish only after the browser disconnects.
+    const command = [
+      ': > command-started',
+      'while [ ! -f command-release ]; do sleep 0.05; done',
+      // A command echo must not satisfy the history check.
+      "printf 'DETACHED_%s\\n' OUTPUT",
+      'echo done > command-tmp && mv command-tmp command-finished',
+    ].join('; ');
+    firstSocket.send(JSON.stringify({ type: 'input', data: command + '\n' }));
+    await waitForFile(path.join(worktree, 'command-started'));
+    const disconnected = waitForClose(firstSocket);
     firstSocket.close();
+    await disconnected;
+    fs.writeFileSync(path.join(worktree, 'command-release'), '');
 
     await waitForFile(marker);
     assert.equal(fs.readFileSync(marker, 'utf8').trim(), 'done');
@@ -213,7 +226,8 @@ test('task terminal survives browser disconnect and agent restart until explicit
     assert.equal(resumed.ok, true);
     assert.equal(resumed.result.generation, 1);
     const secondSocket = connect(server.port, resumed.result.ticket);
-    const replayedHistory = waitForOutput(secondSocket, /DETACHED_OUTPUT/);
+    const replayedHistory = waitForMessage(secondSocket, message =>
+      message.type === 'output' && message.replay === true && message.data.includes('DETACHED_OUTPUT'));
     await waitForMessage(secondSocket, (message) => message.type === 'ready');
     await replayedHistory;
     secondSocket.send(JSON.stringify({ type: 'input', data: 'echo WEACON_REATTACHED\n' }));
