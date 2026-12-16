@@ -1,0 +1,39 @@
+{
+  "name": "@weacon/weacon-agent",
+  "version": "0.0.221",
+  "description": "weacon-agent — per-dev-machine agent: a CLI that runs an HTTP action server and reports itself to the Weacon platform",
+  "type": "module",
+  "bin": {
+    "weacon-agent": "./dist/cli.js",
+    "weacon-subagent-mcp": "./dist/mcp/subagent-server.js"
+  },
+  "files": [
+    "dist",
+    "managed-skills",
+    "README.md"
+  ],
+  "scripts": {
+    "skills:sync": "node scripts/sync-skill-router.mjs",
+    "skills:check": "node scripts/sync-skill-router.mjs --check",
+    "build": "node scripts/prepare-pty.mjs && node scripts/sync-skill-router.mjs --check && tsc -p tsconfig.json",
+    "test": "node scripts/prepare-pty.mjs && node scripts/sync-skill-router.mjs --check && tsc -p tsconfig.json && node --test test/*.test.mjs",
+    "start": "node dist/cli.js start"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "node-pty": "^1.1.0",
+    "smol-toml": "^1.9.1",
+    "ws": "^8.21.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.5.0"
+  },
+  "private": true,
+  "license": "Apache-2.0"
+}

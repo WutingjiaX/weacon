@@ -1,0 +1,63 @@
+.actionBubble {
+  display: flex;
+  flex-direction: column;
+}
+
+.actionBubble[data-tone='user'] > .body {
+  align-self: flex-end;
+  max-inline-size: 100%;
+}
+
+.actionBubble > .body {
+  border-radius: var(--bx-radius-md);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--bx-dur-base) var(--bx-ease-standard);
+}
+
+.body[data-highlighted] {
+  outline-color: var(--bx-color-primary);
+}
+
+.actionStrip {
+  align-self: flex-end;
+  max-inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 4px;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--bx-dur-fast) var(--bx-ease-standard);
+}
+
+.actionBubble:has(> .actionStrip :focus-visible) > .actionStrip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.actionTime {
+  min-inline-size: 0;
+  color: var(--bx-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  flex: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pending {
+  color: var(--bx-text-secondary);
+  text-align: end;
+}
+
+@media (any-hover: hover) {
+  .actionBubble:hover > .actionStrip {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

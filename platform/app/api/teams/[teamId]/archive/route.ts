@@ -1,0 +1,27 @@
+import { NextResponse } from 'next/server';
+import { archiveTeam } from '@/module/teams';
+import {
+  currentTeamIdentity,
+  invalidTeamIdResponse,
+  parseTeamId,
+  teamActorIds,
+  teamErrorResponse,
+  unauthorizedTeamResponse,
+} from '@/module/teams/http';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function POST(_request: Request, { params: routeParams }: { params: Promise<{ teamId: string }> }) {
+  const params = await routeParams;
+  const identity = await currentTeamIdentity();
+  if (!identity) return unauthorizedTeamResponse();
+  const teamId = parseTeamId(params.teamId);
+  if (!teamId) return invalidTeamIdResponse();
+  try {
+    await archiveTeam(teamId, teamActorIds(identity));
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    return teamErrorResponse(error);
+  }
+}

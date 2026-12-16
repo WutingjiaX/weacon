@@ -1,0 +1,105 @@
+.tree {
+  --task-tree-toggle-size: 22px;
+  --task-tree-row-padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.children {
+  position: relative;
+  padding-inline-start: 20px;
+}
+
+.children::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 4px;
+  inset-inline-start: calc(var(--task-tree-row-padding, 4px) + var(--task-tree-toggle-size, 22px) / 2);
+  border-inline-start: 1px solid var(--bx-border);
+  pointer-events: none;
+}
+
+.children:empty::before {
+  display: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding-inline: var(--task-tree-row-padding, 4px);
+  border-radius: var(--bx-radius-sm);
+  background-color: transparent;
+  transition: background-color var(--bx-dur-fast) var(--bx-ease-standard);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.leafInset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--task-tree-toggle-size, 22px);
+  color: var(--bx-text-tertiary);
+}
+
+.row[data-active='true'] {
+  background-color: var(--bx-control-selected-bg);
+}
+
+.hint {
+  display: block;
+  padding: 4px 4px 4px calc(var(--task-tree-toggle-size, 22px) + 8px);
+  color: var(--bx-text-tertiary);
+}
+
+.branchButton.branchButton {
+  display: flex;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 32px;
+  padding-inline: var(--task-tree-row-padding, 4px);
+  text-align: start;
+}
+
+.branchButton:disabled {
+  color: var(--bx-text-tertiary);
+}
+
+.secondaryToggle.secondaryToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
+  padding-inline: var(--task-tree-row-padding, 4px);
+  color: var(--bx-text-tertiary);
+}
+
+.secondaryToggle.secondaryToggle:hover {
+  color: var(--bx-text-secondary);
+  background: var(--bx-bg-hover);
+}
+
+.toggleLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .interactive:hover {
+    background-color: var(--bx-bg-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

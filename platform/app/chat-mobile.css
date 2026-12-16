@@ -1,0 +1,140 @@
+.weacon-chat-model:empty {
+  display: none;
+}
+
+.weacon-chat-provider-status {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.weacon-chat-input-area .weacon-chat-composer-model {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 0;
+  max-width: min(280px, 45%);
+  flex: 0 1 auto;
+}
+
+.weacon-chat-composer-model > button,
+.weacon-chat-composer-model .ant-tag,
+.weacon-chat-composer-model .ant-tag > span {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.weacon-chat-composer-model .weacon-chat-model-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.virtual-chat-list__connection {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.virtual-chat-list__connection[data-state="connecting"] {
+  background: color-mix(in srgb, var(--bx-bg-container) 65%, transparent);
+}
+
+.virtual-chat-list__connection[data-state="unavailable"] {
+  place-items: start center;
+}
+
+.virtual-chat-list__connection-label {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bx-bg-container);
+  color: var(--bx-text-secondary);
+  border: 1px solid var(--bx-border-secondary);
+  border-radius: var(--bx-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .virtual-chat-list__connection .ant-spin {
+    display: none;
+  }
+}
+
+/* Prevent iOS Safari from zooming the viewport when the composer is focused. */
+@media (max-width: 767px) {
+  .weacon-chat-composer {
+    font-size: 16px !important;
+  }
+
+  /* Keep the task readable; secondary metadata must yield on narrow screens. */
+  .weacon-chat-header {
+    gap: 4px !important;
+    padding-inline: 12px !important;
+    flex-shrink: 0;
+  }
+
+  .weacon-chat-header .weacon-chat-devbox,
+  .weacon-chat-header .weacon-chat-provider-icon,
+  .weacon-chat-header .weacon-chat-mode,
+  .weacon-chat-header .weacon-chat-provider-status {
+    display: none !important;
+  }
+
+  .weacon-chat-header > .ant-btn,
+  .weacon-chat-header > .ant-tag {
+    flex-shrink: 0;
+  }
+
+  .weacon-chat-header .weacon-chat-identity {
+    min-width: min(112px, 30vw) !important;
+  }
+
+  .weacon-chat-identity > .ant-typography:last-child {
+    flex: 1;
+  }
+
+  .weacon-chat-model {
+    min-width: 0;
+    max-width: 28%;
+    flex: 0 1 auto;
+  }
+
+  .weacon-chat-model > button,
+  .weacon-chat-model .ant-tag,
+  .weacon-chat-model .ant-tag > span {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .weacon-chat-model > .ant-btn {
+    padding-inline: 0;
+  }
+
+  .weacon-chat-model-label + .anticon {
+    display: none;
+  }
+
+  .weacon-chat-model .weacon-chat-model-label {
+    display: block;
+    min-width: 0;
+    max-width: 100% !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /*
+   * Android Chrome 的地址栏和软键盘只改变 visual viewport。根布局的启动
+   * 脚本会把其实时高度写进该变量；100dvh 是脚本执行前的无闪烁回退。
+   * 选择器显式限定 Android，避免改变当前 iOS 布局行为。
+   */
+  html[data-mobile-os='android'] {
+    --weacon-viewport-height: 100dvh;
+  }
+
+  html[data-mobile-os='android'] .weacon-chat-input-area {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+}

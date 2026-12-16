@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weacon</title>
+<style>
+  :root { color-scheme: light dark; font: 14px system-ui, sans-serif; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; color: var(--color-text-primary, CanvasText); background: var(--color-background-primary, Canvas); }
+  main { display: grid; gap: 12px; margin: 0 auto; padding: 16px; max-width: 600px; }
+  button, input, textarea { font: inherit; color: inherit; min-height: 32px; box-sizing: border-box; border-radius: 6px; }
+  button { background: transparent; border: 0; cursor: pointer; padding: 4px 8px; }
+  button:hover, button[aria-pressed="true"] { background: color-mix(in srgb, currentColor 9%, transparent); }
+  button:focus-visible, input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: default; }
+  nav, .tabs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  nav button, nav span { overflow-wrap: anywhere; min-width: 0; }
+  input, textarea { width: 100%; background: transparent; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: 4px 8px; }
+  textarea { resize: vertical; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .row { display: flex; gap: 12px; align-items: center; justify-content: space-between; width: 100%; text-align: start; }
+  .name { overflow-wrap: anywhere; }
+  .detail { font-size: 12px; color: var(--color-text-secondary, GrayText); overflow-wrap: anywhere; }
+  #status { margin: 0; color: var(--color-text-secondary, GrayText); }
+  #status:empty { display: none; }
+  #more, #retry { justify-self: start; }
+  #dispatch:not([hidden]) { display: grid; gap: 8px; }
+  #dispatch-status { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .action-row { display: flex; align-items: center; gap: 4px; }
+  .action-row > .row { flex: 1; }
+  .primary { background: CanvasText; color: Canvas; }
+  .primary:hover { background: CanvasText; opacity: .85; }
+</style>
+<main>
+  <div class="tabs" aria-label="引用类型">
+    <button type="button" id="chats" aria-pressed="true">对话</button>
+    <button type="button" id="agents" aria-pressed="false">Agent</button>
+  </div>
+  <nav id="trail" aria-label="当前路径"></nav>
+  <input type="search" id="search" aria-label="搜索">
+  <ul id="items" aria-label="可选目标"></ul>
+  <p id="status" role="status" aria-live="polite"></p>
+  <button type="button" id="retry" hidden>重试</button>
+  <button type="button" id="more" hidden>加载更多</button>
+  <button type="button" id="dispatch-history" hidden>派发记录</button>
+  <ul id="dispatch-history-items" aria-label="派发记录" hidden></ul>
+  <section id="dispatch" aria-label="Agent 派发" hidden>
+    <strong id="dispatch-agent"></strong>
+    <textarea id="dispatch-text" rows="4" aria-label="发送给 Agent 的输入" placeholder="输入任务要求"></textarea>
+    <nav>
+      <button type="button" class="primary" id="dispatch-send">创建对话并派发</button>
+      <button type="button" id="dispatch-retry" hidden>重试</button>
+      <button type="button" id="dispatch-close">关闭</button>
+    </nav>
+    <p id="dispatch-status" role="status" aria-live="polite"></p>
+    <a id="dispatch-link" target="_blank" rel="noopener noreferrer" hidden></a>
+  </section>
+</main>
+<script type="module">
+  const ui = Object.fromEntries(['chats', 'agents', 'trail', 'search', 'items', 'status', 'retry', 'more', 'dispatch',
+    'dispatch-agent', 'dispatch-text', 'dispatch-send', 'dispatch-retry', 'dispatch-close', 'dispatch-status', 'dispatch-link',
+    'dispatch-history', 'dispatch-history-items']
+    .map((name) => [name, document.getElementById(name)]));
+  const pending = new Map();
+  let nextId = 0;
+  let generation = 0;
+  let timer;
+  let section = 'chats';
+  let trail = [];
+  let cursor;
+  let busy = false;
+  let adding = false;
+  let hostCapabilities = {};
+  let dispatch = null;
+  let dispatchBusy = false;
+  let pollingDispatch = false;
+  let dispatchHistoryGeneration = 0;
+
+  const dispatchLabel = {
+    selecting: '正在选择 DevBox', creating: '正在创建 Task', initializing: '正在初始化 worktree 或运行 setup', reconciling: '核对 Task 创建回执',
+    waiting_input: '工作区已就绪，等待输入', queued: '首轮输入已入队', dispatching: '正在交付首轮输入',
+    dispatch_unknown: '等待确认首轮输入是否已接收', running: 'Agent 正在运行', succeeded: 'Agent 已完成首轮',
+    failed: '派发失败', cancelled: '首轮已取消',
+  };
+
+  function renderDispatch() {
+    ui.dispatch.hidden = !dispatch;
+    if (!dispatch) return;
+    const view = dispatch.view;
+    ui['dispatch-agent'].textContent = '@' + dispatch.name;
+    const phase = view?.status === 'initializing' && view.workspaceMode === 'bound' ? '正在准备绑定工作区中的对话' : dispatchLabel[view?.status];
+    ui['dispatch-status'].textContent = dispatch.error || [phase, view?.error].filter(Boolean).join(' · ');
+    ui['dispatch-send'].textContent = !view ? '创建对话并派发' : view.canAppend ? '补充首轮输入' : '发送给该 Chat';
+    ui['dispatch-send'].disabled = dispatchBusy || Boolean(view && !view.canAppend && !view.canContinue);
+    ui['dispatch-text'].disabled = dispatchBusy || Boolean(view && !view.canAppend && !view.canContinue);
+    ui['dispatch-retry'].hidden = !view?.canRetry;
+    ui['dispatch-retry'].disabled = dispatchBusy;
+    ui['dispatch-close'].disabled = dispatchBusy;
+    const link = view?.status === 'failed' && view?.taskUrl ? view.taskUrl : view?.chatUrl || view?.taskUrl;
+    ui['dispatch-link'].hidden = typeof link !== 'string' || !/^https?:\/\//i.test(link);
+    if (!ui['dispatch-link'].hidden) {
+      ui['dispatch-link'].href = link;
+      ui['dispatch-link'].textContent = link === view.chatUrl ? '打开 Weacon Chat' : '打开 Task';
+    }
+  }
+
+  function startDraft(item) {
+    if (dispatchBusy) return;
+    dispatch = { name: item.name, requestId: crypto.randomUUID(), target: { scope: item.scope, agentId: item.configId,
+      ...(item.scope === 'team' ? { teamId: item.teamId } : {}) } };
+    ui['dispatch-text'].value = '';
+    renderDispatch();
+    ui['dispatch-text'].focus();
+  }
+
+  async function openDispatch(item) {
+    if (dispatchBusy) return;
+    dispatchBusy = true;
+    try {
+      const view = await callTool('agent_task_dispatch_receipt', { requestId: item.requestId });
+      dispatch = { name: item.name || 'Agent', requestId: item.requestId, view };
+      ui['dispatch-text'].value = '';
+      ui['dispatch-history-items'].hidden = true;
+    } catch (error) { ui.status.textContent = error.message; }
+    finally {
+      dispatchBusy = false;
+      renderDispatch();
+    }
+  }
+
+  async function showDispatchHistory() {
+    const generation = ++dispatchHistoryGeneration;
+    const list = ui['dispatch-history-items'];
+    list.hidden = false;
+    list.replaceChildren();
+    ui['dispatch-history'].disabled = true;
+    try {
+      const { items } = await callTool('list_agent_task_dispatches', {});
+      if (generation !== dispatchHistoryGeneration || section !== 'agents') return;
+      for (const item of items) {
+        const row = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'row';
+        button.textContent = [item.name || 'Agent', dispatchLabel[item.status], item.requestId.slice(0, 8)].filter(Boolean).join(' · ');
+        button.addEventListener('click', () => void openDispatch(item));
+        row.append(button);
+        list.append(row);
+      }
+      if (!items.length) ui.status.textContent = '暂无派发记录';
+    } catch (error) {
+      if (generation === dispatchHistoryGeneration) ui.status.textContent = error.message;
+    } finally { ui['dispatch-history'].disabled = false; }
+  }
+
+  async function sendDispatch(retry = false) {
+    if (!dispatch || dispatchBusy) return;
+    const current = dispatch;
+    const command = retry ? 'retry' : !current.view ? 'start' : current.view.canAppend ? 'append' : 'continue';
+    const text = ui['dispatch-text'].value;
+    if (command !== 'start' && command !== 'retry' && !text.trim()) return;
+    const args = command === 'retry' ? { command, requestId: current.requestId }
+      : current.unsent ?? { command, requestId: current.requestId, text,
+        ...(command === 'start' ? { target: current.target } : { partId: crypto.randomUUID() }) };
+    if (args.text !== undefined && args.text !== text) {
+      current.error = '请恢复上次提交的原文以复用请求，或打开 Weacon Chat 检查状态。';
+      renderDispatch();
+      return;
+    }
+    if (command !== 'retry') current.unsent = args;
+    dispatchBusy = true;
+    current.error = '';
+    renderDispatch();
+    try {
+      const response = await callTool('dispatch_agent_task', args);
+      if (command !== 'continue') current.view = response;
+      current.unsent = null;
+      if (command !== 'retry') ui['dispatch-text'].value = '';
+      if (command === 'continue') current.error = '输入已提交给 Weacon Chat';
+    } catch (error) {
+      current.error = error.message;
+      if (error.code === 'FIRST_INPUT_CLOSED') current.unsent = null;
+      try {
+        current.view = await callTool('agent_task_dispatch_receipt', { requestId: current.requestId });
+      } catch { /* Keep the original request ID for retry. */ }
+    } finally {
+      dispatchBusy = false;
+      renderDispatch();
+    }
+  }
+
+  setInterval(async () => {
+    if (!dispatch?.view || dispatchBusy || pollingDispatch || ['succeeded', 'cancelled'].includes(dispatch.view.status)) return;
+    const current = dispatch;
+    pollingDispatch = true;
+    try {
+      const view = await callTool('agent_task_dispatch_receipt', { requestId: current.requestId });
+      if (dispatch !== current || dispatchBusy) return;
+      if (view.status !== current.view.status && !current.unsent) current.error = '';
+      current.view = view;
+      renderDispatch();
+    } catch { /* A transient status error leaves the latest receipt visible. */ }
+    finally { pollingDispatch = false; }
+  }, 3000);
+  ui['dispatch-send'].addEventListener('click', () => void sendDispatch());
+  ui['dispatch-retry'].addEventListener('click', () => void sendDispatch(true));
+  ui['dispatch-close'].addEventListener('click', () => { dispatch = null; renderDispatch(); });
+  ui['dispatch-history'].addEventListener('click', () => void showDispatchHistory());
+
+  function notify(method, params) {
+    parent.postMessage({ jsonrpc: '2.0', method, params }, '*');
+  }
+
+  function request(method, params) {
+    const id = ++nextId;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error('Codex 未及时响应，请重试'));
+      }, 15000);
+      pending.set(id, ({ result, error }) => {
+        clearTimeout(timer);
+        if (error) reject(new Error(error.message));
+        else resolve(result);
+      });
+      parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+    });
+  }
+
+  window.addEventListener('message', ({ source, data }) => {
+    if (source !== parent || data?.jsonrpc !== '2.0') return;
+    if (data.method === 'ui/notifications/host-context-changed') setTheme(data.params);
+    const finish = pending.get(data.id);
+    if (finish) {
+      pending.delete(data.id);
+      finish(data);
+    }
+  });
+
+  function setTheme(context) {
+    if (context?.theme === 'light' || context?.theme === 'dark') document.documentElement.dataset.theme = context.theme;
+  }
+
+  async function callTool(name, args) {
+    const result = await request('tools/call', { name, arguments: args });
+    if (result.isError) {
+      const error = new Error(result.content?.[0]?.text || 'Weacon 操作失败');
+      error.code = result.structuredContent?.code;
+      throw error;
+    }
+    return result.structuredContent;
+  }
+
+  function selection() {
+    if (section === 'agents') return { kind: 'agents' };
+    if (!trail.length) return { kind: 'devboxes' };
+    const [devbox, task] = trail;
+    return task ? { kind: 'chats', devboxId: devbox.devboxId, taskId: task.taskId }
+      : { kind: 'tasks', devboxId: devbox.devboxId };
+  }
+
+  function renderTrail() {
+    ui.trail.replaceChildren();
+    const { kind } = selection();
+    const labels = { devboxes: 'DevBox', tasks: 'Task', chats: 'Chat', agents: 'Agent' };
+    ui.search.placeholder = '搜索 ' + labels[kind];
+    if (section !== 'chats') return;
+    const steps = [{ name: 'DevBox' }, ...trail];
+    for (const [index, step] of steps.entries()) {
+      const element = document.createElement(index === steps.length - 1 ? 'span' : 'button');
+      element.textContent = step.name;
+      ui.trail.append(element);
+      if (element instanceof HTMLButtonElement) {
+        element.type = 'button';
+        element.addEventListener('click', () => navigate('chats', trail.slice(0, index)));
+        ui.trail.append(document.createTextNode(' / '));
+      }
+    }
+  }
+
+  function navigate(tab, path = []) {
+    section = tab;
+    trail = path;
+    ui.chats.setAttribute('aria-pressed', tab === 'chats');
+    ui.agents.setAttribute('aria-pressed', tab === 'agents');
+    ui['dispatch-history'].hidden = tab !== 'agents';
+    ui['dispatch-history-items'].hidden = true;
+    dispatchHistoryGeneration++;
+    ui.search.value = '';
+    renderTrail();
+    refresh();
+  }
+
+  function selectedUri(kind, item) {
+    if (kind === 'chats') return 'weacon-cli://chat/' + [item.devboxId, item.taskId, item.chatId].join('/');
+    return item.scope === 'team'
+      ? 'weacon-cli://agent/team/' + item.teamId + '/' + item.configId
+      : 'weacon-cli://agent/personal/' + item.configId;
+  }
+
+  async function attach(kind, item, button) {
+    if (adding) return;
+    if (!hostCapabilities.experimental?.['openai/message']) {
+      ui.status.textContent = '当前 Codex 版本无法从侧栏添加引用。请使用输入框的 @Weacon CLI。';
+      return;
+    }
+    const current = generation;
+    adding = true;
+    button.disabled = true;
+    try {
+      const { title, text } = await callTool('resolve_target', { uri: selectedUri(kind, item) });
+      if (generation !== current) return;
+      await request('ui/message', {
+        role: 'user',
+        content: [{ type: 'text', text, _meta: { 'openai/title': title } }],
+        _meta: { 'openai/message': { target: 'active', send: false } },
+      });
+      if (generation === current) ui.status.textContent = '已添加 ' + title;
+    } catch (error) {
+      if (generation === current) ui.status.textContent = error.message;
+    } finally {
+      adding = false;
+      button.disabled = false;
+    }
+  }
+
+  function appendRows(kind, items) {
+    const expand = kind === 'devboxes' || kind === 'tasks';
+    for (const item of items) {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'row';
+      const label = document.createElement('span');
+      label.className = 'name';
+      label.textContent = item.name;
+      const detail = document.createElement('span');
+      detail.className = 'detail';
+      const context = kind === 'chats' ? [item.provider, item.local ? '本地对话' : '', item.chatId.slice(-8)].filter(Boolean).join(' · ')
+        : kind === 'agents' ? [item.teamName, item.configId].filter(Boolean).join(' · ')
+          : kind === 'devboxes' && item.status === 'offline' ? '离线' : '';
+      detail.textContent = [context, expand ? '›' : '添加'].filter(Boolean).join('  ');
+      button.append(label, detail);
+      row.append(button);
+      if (kind === 'agents' && item.canDispatch !== false) {
+        row.className = 'action-row';
+        const start = document.createElement('button');
+        start.type = 'button';
+        start.textContent = '派发';
+        start.setAttribute('aria-label', '派发给 ' + item.name);
+        start.addEventListener('click', () => startDraft(item));
+        row.append(start);
+      }
+      ui.items.append(row);
+      button.addEventListener('click', () => {
+        if (expand) navigate('chats', [...trail, item]);
+        else void attach(kind, item, button);
+      });
+    }
+  }
+
+  async function load(current, after) {
+    const selector = { ...selection(), search: ui.search.value.trim().slice(0, 200), after };
+    busy = true;
+    ui.more.disabled = true;
+    ui.retry.hidden = true;
+    ui.status.textContent = '加载中…';
+    try {
+      const page = await callTool('browse_targets', { selector });
+      if (generation !== current) return;
+      appendRows(selector.kind, page.items);
+      cursor = page.nextCursor;
+      ui.more.hidden = !cursor;
+      ui.status.textContent = ui.items.childElementCount ? '' : '没有可选结果';
+    } catch (error) {
+      if (generation !== current) return;
+      ui.status.textContent = error.message;
+      ui.retry.hidden = false;
+      ui.retry.onclick = () => void load(current, after);
+    } finally {
+      if (generation === current) {
+        busy = false;
+        ui.more.disabled = false;
+      }
+    }
+  }
+
+  function refresh(delay = 0) {
+    const current = ++generation;
+    clearTimeout(timer);
+    cursor = undefined;
+    ui.items.replaceChildren();
+    ui.more.hidden = true;
+    ui.retry.hidden = true;
+    timer = setTimeout(() => void load(current), delay);
+  }
+
+  try {
+    const host = await request('ui/initialize', {
+      protocolVersion: '2026-01-26',
+      appInfo: { name: 'Weacon CLI', version: '0.2.0' },
+      appCapabilities: {},
+    });
+    hostCapabilities = host.hostCapabilities ?? {};
+    setTheme(host.hostContext);
+    notify('ui/notifications/initialized');
+    ui.chats.addEventListener('click', () => navigate('chats'));
+    ui.agents.addEventListener('click', () => navigate('agents'));
+    ui.search.addEventListener('input', () => refresh(180));
+    ui.more.addEventListener('click', () => { if (cursor && !busy) void load(generation, cursor); });
+    navigate('chats');
+  } catch (error) {
+    ui.status.textContent = error.message;
+  }
+</script>
+</html>

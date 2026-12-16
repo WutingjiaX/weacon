@@ -1,0 +1,31 @@
+{
+  "name": "@weacon/weacon-cli",
+  "version": "0.1.89",
+  "description": "Weacon development machine supervisor",
+  "type": "module",
+  "bin": {
+    "weacon-cli": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "runtime",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.mjs",
+    "start": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  },
+  "private": true,
+  "license": "Apache-2.0"
+}

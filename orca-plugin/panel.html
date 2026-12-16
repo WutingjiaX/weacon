@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weacon 连接器</title>
+  <style>
+    :root { color-scheme: light dark; font: 13px/1.55 system-ui, sans-serif; }
+    body { margin: 16px; }
+    h1 { font-size: 16px; margin: 0; }
+    p { margin: 8px 0; }
+    form, section, label { display: grid; gap: 8px; min-width: 0; }
+    form, section { margin-top: 16px; }
+    button, input, select { font: inherit; min-width: 0; padding: 6px 8px; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row > :first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .row button { flex: none; }
+    .binding { display: grid; gap: 8px; padding-block: 12px; border-top: 1px solid GrayText; overflow-wrap: anywhere; }
+    .binding small { display: block; }
+    .binding select { width: 100%; }
+    #connect { background: CanvasText; color: Canvas; border: 0; }
+    #connect:disabled { opacity: .5; }
+    #error, #warning { font-weight: 600; }
+  </style>
+  <script type="module" src="panel.mjs"></script>
+</head>
+<body>
+  <h1>连接到 Weacon</h1>
+  <p>默认只共享连接信息。连接后可选择启用接单，每个任务都需要你在 Weacon 或飞书审批。</p>
+  <form autocomplete="off">
+    <label>注册链接
+      <input id="link" type="password" placeholder="粘贴团队页生成的链接" required autocomplete="off">
+    </label>
+    <div class="row">
+      <label for="environment">Orca 环境</label>
+      <button type="button" id="refresh">刷新列表</button>
+    </div>
+    <select id="environment" required><option value="local">本机</option></select>
+    <small id="hint" role="status" hidden></small>
+    <label for="bot">Bot</label>
+    <select id="bot" required></select>
+    <button id="connect" disabled>连接</button>
+  </form>
+  <p id="error" role="alert"></p>
+  <p id="warning" role="status"></p>
+  <section id="connections" aria-label="已添加的连接"></section>
+</body>
+</html>

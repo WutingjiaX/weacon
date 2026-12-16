@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "weacon-cli",
+  "version": "0.4.2",
+  "description": "在 Codex 中引用 Weacon 对话、选择可访问的 Agent 并按工作区配置派发。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Weacon CLI",
+        "shortDescription": "引用 Weacon 对话和 Agent",
+        "developerName": "Weacon",
+        "category": "Productivity",
+        "composerIcon": "./assets/weacon.png",
+        "logo": "./assets/weacon.png"
+      }
+    }
+  }
+}

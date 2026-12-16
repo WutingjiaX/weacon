@@ -1,0 +1,218 @@
+.assistantReply,
+.markdown {
+	line-height: 1.7;
+}
+
+.assistantReply > [data-agent-provider] {
+	/* Center the icon in the first text line, even when the reply wraps. */
+	transform: translateY(calc((1lh - 100%) / 2));
+}
+
+.markdown {
+	color: var(--chat-md-text);
+	font-size: inherit;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+	margin-top: 0;
+}
+
+.markdown > :last-child {
+	margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown pre,
+.markdown table {
+	margin: 0 0 var(--chat-md-space-3);
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+	font-weight: 600;
+	line-height: 1.35;
+	margin: var(--chat-md-space-4) 0 var(--chat-md-space-2);
+}
+
+.markdown h1 { font-size: 1.35em; }
+.markdown h2 { font-size: 1.22em; }
+.markdown h3 { font-size: 1.12em; }
+.markdown h4,
+.markdown h5,
+.markdown h6 { font-size: 1em; }
+
+.markdown ul,
+.markdown ol {
+	padding-left: 22px;
+}
+
+/* 两三位数的序号需要更宽的缩进。 */
+.markdown ol {
+	padding-left: 2.4em;
+}
+
+.markdown li + li {
+	margin-top: var(--chat-md-space-1);
+}
+
+.markdown li > p {
+	margin-bottom: var(--chat-md-space-1);
+}
+
+.markdown blockquote {
+	border-left: 3px solid var(--chat-md-border);
+	color: var(--chat-md-secondary);
+	padding-left: var(--chat-md-space-3);
+}
+
+.markdown a[href] {
+	color: var(--chat-md-link);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.markdown a[href]:is(:hover, :focus-visible) {
+	text-decoration-thickness: 2px;
+}
+
+.markdown hr {
+	border: 0;
+	border-top: 1px solid var(--chat-md-border);
+	margin: var(--chat-md-space-4) 0;
+}
+
+.markdown code {
+	background: var(--chat-md-code-bg);
+	border: 1px solid var(--chat-md-border-secondary);
+	border-radius: var(--chat-md-radius-xs);
+	font-family: var(--chat-md-code-font);
+	font-size: 0.92em;
+	padding: 1px var(--chat-md-space-1);
+}
+
+.codeBlock {
+	background: var(--chat-md-code-bg);
+	border: 1px solid var(--chat-md-border);
+	border-radius: var(--chat-md-radius-sm);
+	margin: 0 0 var(--chat-md-space-3);
+	overflow: hidden;
+	position: relative;
+}
+
+.codeBlock pre {
+	margin: 0;
+	overflow-x: auto;
+	padding: var(--chat-md-space-3);
+}
+
+.codeBlock pre code {
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	display: block;
+	font-size: var(--chat-md-font-sm);
+	line-height: 1.6;
+	min-width: max-content;
+	padding: 0;
+}
+
+.copyButton {
+	background: var(--chat-md-surface);
+	border: 1px solid var(--chat-md-border);
+	border-radius: var(--chat-md-radius-xs);
+	color: var(--chat-md-secondary);
+	cursor: pointer;
+	font: inherit;
+	font-size: var(--chat-md-font-xs);
+	line-height: 20px;
+	opacity: 0;
+	padding: 0 7px;
+	position: absolute;
+	right: var(--chat-md-space-2);
+	top: var(--chat-md-space-2);
+	transition: opacity var(--bx-dur-fast) var(--bx-ease-standard), color var(--bx-dur-fast), border-color var(--bx-dur-fast);
+	z-index: 1;
+}
+
+.codeBlock:hover .copyButton,
+.copyButton:focus-visible {
+	opacity: 1;
+}
+
+.copyButton:hover {
+	border-color: var(--bx-border-strong);
+	color: var(--bx-text-primary);
+}
+
+.tableWrap {
+	margin: 0 0 var(--chat-md-space-3);
+	overflow-x: auto;
+}
+
+.tableWrap table {
+	border-collapse: collapse;
+	margin: 0;
+	min-width: 100%;
+}
+
+.markdown th,
+.markdown td {
+	border: 1px solid var(--chat-md-border);
+	padding: var(--chat-md-space-2);
+	text-align: left;
+}
+
+.markdown th {
+	background: var(--chat-md-code-bg);
+	font-weight: 600;
+}
+
+.imagePlaceholder {
+	color: var(--chat-md-secondary);
+	font-style: italic;
+}
+
+.localImageButton {
+	display: block;
+	max-width: 100%;
+	margin: var(--chat-md-space-2) 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--chat-md-radius-sm);
+	background: transparent;
+	cursor: pointer;
+}
+
+.localFileButton {
+	padding: var(--chat-md-space-1) var(--chat-md-space-2);
+	border: 1px solid var(--chat-md-border);
+	border-radius: var(--chat-md-radius-xs);
+	color: var(--bx-color-link);
+	background: var(--chat-md-code-bg);
+	font: inherit;
+	cursor: pointer;
+}
+
+.localImage {
+	display: block;
+	max-width: min(100%, 480px);
+	max-height: 360px;
+	object-fit: contain;
+	border-radius: var(--chat-md-radius-sm);
+	background: var(--chat-md-code-bg);
+}
+
+@media (hover: none) {
+	.copyButton {
+		opacity: 1;
+	}
+}

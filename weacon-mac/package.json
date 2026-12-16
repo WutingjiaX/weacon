@@ -1,0 +1,23 @@
+{
+  "name": "@weacon/weacon-mac",
+  "version": "1.3.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit && node --test test/*.test.mjs",
+    "test:browser": "node test/shell.browser.mjs",
+    "bundle": "bash bundle.sh"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.59.1",
+    "typescript": "^5.5.0"
+  },
+  "license": "Apache-2.0"
+}

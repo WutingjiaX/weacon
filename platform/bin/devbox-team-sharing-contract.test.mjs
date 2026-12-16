@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('devbox team sharing schema and access boundaries stay wired', () => {
+  const migration = read('module/rds/migrations/037_devbox_team_shares.sql');
+  const access = read('module/agents/access.ts');
+  const taskRoute = read('app/api/tasks/route.ts');
+  const actionRoute = read('app/api/agents/[id]/action/route.ts');
+  const agentsRoute = read('app/api/agents/route.ts');
+  const detail = read('app/components/DevboxSharingConfig.tsx');
+  const sharingRoute = read('app/api/agents/[id]/sharing/route.ts');
+  const history = read('module/agents/action-history.ts');
+  const historyRoute = read('app/api/actions/route.ts');
+  const devboxDetail = read('app/components/DevboxDetail.tsx');
+  const repoSection = read('app/components/DevboxRepoSection.tsx');
+  const taskFilesRoute = read('app/api/tasks/[taskId]/files/route.ts');
+  const taskGitRoute = read('app/api/tasks/[taskId]/git/route.ts');
+  const taskReposRoute = read('app/api/tasks/[taskId]/repos/route.ts');
+  const agentFiles = read('module/agents/files.ts');
+  const agentGit = read('module/agents/git.ts');
+  const scheduledRoute = read('app/api/scheduled-tasks/[scheduleId]/route.ts');
+  const scheduledRegistry = read('module/scheduled-tasks/registry.ts');
+  const scheduledRuntime = read('module/scheduled-tasks/runtime.ts');
+
+  assert.match(migration, /UNIQUE KEY `uk_devbox_team_share` \(`agent_id`,`team_id`\)/);
+  assert.match(migration, /ON DELETE CASCADE/);
+  assert.match(access, /team\.archived_at IS NULL/);
+  assert.match(access, /ensureDevboxSharingSchema/);
+  assert.match(access, /member\.role IN \('admin', 'member'\)/);
+  assert.match(access, /class DevboxAccessError/);
+  assert.match(access, /class DevboxSharingError/);
+  assert.match(access, /team\.created_by IN/);
+  assert.match(access, /member\.user_id IN/);
+  assert.match(taskRoute, /requireDevboxUse\(agentId, identity\)/);
+  assert.match(actionRoute, /SHARED_BROWSER_ACTIONS/);
+  assert.match(actionRoute.match(/const SHARED_BROWSER_ACTIONS = new Set\(\[[\s\S]*?\]\);/)?.[0] ?? '', /repo-clone/);
+  assert.match(actionRoute.match(/const SHARED_BROWSER_ACTIONS = new Set\(\[[\s\S]*?\]\);/)?.[0] ?? '', /repo-link/);
+  assert.match(actionRoute, /共享 DevBox 仅允许使用，不能修改机器配置/);
+  assert.match(history, /requireDevboxUse\(agentId, identity\)/);
+  assert.doesNotMatch(history, /listAccessibleAgents/);
+  assert.match(history, /requireDevboxUse\(action\.agent_id, identity\)/);
+  assert.match(historyRoute, /searchParams\.get\('agentId'\)/);
+  assert.match(historyRoute, /listActionRuns\(identity, agentId\)/);
+  assert.match(devboxDetail, /\/api\/actions\?agentId=\$\{encodeURIComponent\(agentId\)\}/);
+  assert.doesNotMatch(devboxDetail, /all\.filter\(\(r\) => r\.agent_id === agentId\)/);
+  assert.match(repoSection, /canAdd \? <Button/);
+  assert.match(repoSection, /canDelete \? <Popconfirm/);
+  for (const route of [taskFilesRoute, taskGitRoute, taskReposRoute]) {
+    assert.match(route, /getTaskForViewer\(identity\.ssoId, params\.taskId\)/);
+    if (route !== taskGitRoute) assert.match(route, /requireDevboxUse\(task\.agent_id, identity\)/);
+  }
+  assert.match(taskFilesRoute, /getAgentActionResult\(task\.agent_id, actionId\)/);
+  assert.match(taskFilesRoute, /queryAgentFiles\(identity, task\.agent_id/);
+  assert.match(taskGitRoute, /queryTaskGitStatus\(access, task\.agent_id/);
+  assert.match(agentFiles, /typeof access !== 'string'.*requireDevboxUse\(agentId, access\)/s);
+  assert.match(taskGitRoute, /taskViewer: identity/);
+  assert.match(agentGit, /requireDevboxUse\(agentId, access\)/);
+  assert.match(scheduledRoute, /requireDevboxUse\(agentId, actor\)/);
+  assert.match(scheduledRoute, /requireDevboxUse\(current\.agent_id, actor\)/);
+  assert.match(scheduledRegistry, /requireDevboxUse\(input\.agentId, identity\)/);
+  assert.match(scheduledRegistry, /requireDevboxUse\(current\.agent_id, identity\)/);
+  assert.match(scheduledRuntime, /canUseDevbox\(agentId,/);
+  assert.match(scheduledRuntime, /目标 DevBox 已不再共享给当前用户，定时任务已自动关闭/);
+  assert.match(agentsRoute, /agents\.filter\(\(agent\) => agent\.access_role === 'owner'\)/);
+  assert.match(detail, /team\.my_role !== 'observer'/);
+  assert.match(sharingRoute, /error instanceof DevboxSharingError \? error\.status : 500/);
+  assert.match(sharingRoute, /error: '请求 JSON 非法'/);
+});

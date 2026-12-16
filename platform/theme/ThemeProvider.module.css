@@ -1,0 +1,38 @@
+/* Extra specificity keeps the shared preview control above antd's defaults. */
+.previewClose.previewClose.previewClose {
+  top: max(20px, env(safe-area-inset-top));
+  inset-inline-end: max(20px, env(safe-area-inset-right));
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--preview-close-color);
+  background: var(--preview-close-bg);
+  border: 2px solid var(--preview-close-border);
+  border-radius: 50%;
+  box-shadow: var(--preview-close-shadow);
+  transition: transform var(--bx-dur-fast) var(--bx-ease-standard), border-color var(--bx-dur-fast);
+}
+
+.previewClose.previewClose.previewClose:hover {
+  color: var(--preview-close-color);
+  background: var(--preview-close-bg);
+  border-color: var(--preview-close-color);
+  transform: scale(1.05);
+}
+
+.previewClose.previewClose.previewClose:focus-visible {
+  outline: 3px solid var(--preview-close-color);
+  outline-offset: 4px;
+}
+
+.previewClose > span {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewClose.previewClose.previewClose {
+    transition: none;
+  }
+}

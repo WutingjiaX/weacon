@@ -1,0 +1,36 @@
+{
+  "name": "@weacon/weacon-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.13.1",
+  "scripts": {
+    "db:migrate": "node --env-file-if-exists=.env platform/bin/migrate-rds-schema.mjs",
+    "build:agent": "pnpm --filter @weacon/weacon-agent build && pnpm --filter @weacon/weacon-cli build",
+    "build:platform": "pnpm --filter @weacon/weacon-platform build",
+    "build": "pnpm run build:agent && pnpm run build:platform",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
+    "agent": "node scripts/agent.mjs",
+    "test": "node scripts/test.mjs",
+    "test:e2e": "node --env-file-if-exists=.env --test --test-concurrency=1 tests/self-hosted.e2e.mjs tests/oidc.e2e.mjs",
+    "setup": "node scripts/init.mjs",
+    "cli": "node scripts/cli.mjs",
+    "test:sql": "pnpm run build:agent && node scripts/test-sql.mjs",
+    "maintenance:scrub-session-chunks": "node --conditions=react-server --env-file-if-exists=.env platform/bin/scrub-session-chunk-history.mjs",
+    "typecheck": "pnpm --filter @weacon/weacon-platform typecheck && pnpm --filter @weacon/weacon-dashboard typecheck && pnpm --filter @weacon/weacon-mac check",
+    "build:dashboard": "pnpm --filter @weacon/weacon-dashboard build",
+    "test:compose": "pnpm run build:agent && node --test tests/compose.e2e.mjs",
+    "test:dashboard": "node --env-file-if-exists=.env --test tests/dashboard.e2e.mjs",
+    "test:integration": "sh scripts/test-integration.sh"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "playwright": "1.59.1",
+    "esbuild": "0.28.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WutingjiaX/weacon.git"
+  }
+}

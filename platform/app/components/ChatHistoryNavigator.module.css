@@ -1,0 +1,99 @@
+.navigator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 4px;
+  width: 18px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--history-text);
+}
+
+.rail {
+  flex: none;
+  max-height: min(60%, 320px);
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.rail::-webkit-scrollbar { display: none; }
+.touchAnchor {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: var(--history-tick-height);
+  pointer-events: none;
+}
+.tick {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: var(--history-tick-height);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline-start: 4px;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: inherit;
+  border-radius: var(--history-radius);
+}
+.tickLine {
+  width: 10px;
+  height: 2px;
+  flex-shrink: 0;
+  background: var(--history-muted);
+  opacity: .55;
+  transition: width var(--bx-dur-fast) var(--bx-ease-standard), background var(--bx-dur-fast), opacity var(--bx-dur-fast);
+}
+.tick[data-in-viewport="true"] .tickLine {
+  background: var(--history-text);
+  opacity: 1;
+}
+.tick[data-previewing="true"] .tickLine { width: 14px; }
+@media (hover: hover) {
+  .tick:hover .tickLine { width: 14px; }
+}
+@media (any-pointer: coarse) {
+  .navigator { width: 28px; }
+}
+.tick:focus-visible, .titleButton:focus-visible, .previewText:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.preview { animation: history-preview-in var(--bx-dur-base) var(--bx-ease-enter); }
+.touchPreview .preview { animation: none; }
+.titleButton, .previewText {
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.titleButton { font-weight: 600; line-height: 1.5; }
+.previewText { display: block; width: 100%; margin-block: 8px 12px; opacity: .7; line-height: 1.6; }
+.titleButton, .previewText { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.titleButton { -webkit-line-clamp: 2; }
+.previewText { -webkit-line-clamp: 4; }
+@keyframes history-preview-in { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .tickLine { transition: none; }
+  .preview { animation: none; }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhook 接收测试</title>
+<style>
+  body { max-width: 720px; margin: 48px auto; padding: 0 20px; font: 16px/1.6 system-ui, sans-serif; }
+  input, button { font: inherit; padding: 8px 12px; }
+  input { max-width: 100%; box-sizing: border-box; width: 100%; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>Webhook 接收测试</h1>
+<p>POST <code>/devbox/webhook?source=weacon</code></p>
+<p>固定参数：<code>source=weacon</code>；表单值：JSON body 的 <code>form.value</code>。</p>
+<form id="form">
+  <label for="value">输入测试值</label>
+  <input id="value" name="value" required maxlength="1000" placeholder="例如：你好 Weacon">
+  <p><button type="submit">发送 POST 请求</button></p>
+</form>
+<pre id="result" aria-live="polite"></pre>
+<h2>最近收到的请求</h2>
+<p>保留最近 20 条，服务重启后清空。飞书卡片提交后可点击刷新查看。</p>
+<button id="refresh" type="button">刷新记录</button>
+<pre id="requests" aria-live="polite"></pre>
+<script type="module">
+  const form = document.querySelector('#form');
+  const result = document.querySelector('#result');
+  async function refresh() {
+    try {
+      const response = await fetch('/devbox/webhook/requests');
+      document.querySelector('#requests').textContent = JSON.stringify(await response.json(), null, 2);
+    } catch (error) {
+      document.querySelector('#requests').textContent = error.message;
+    }
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      const response = await fetch('/devbox/webhook?source=weacon', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ form: { value: document.querySelector('#value').value } }),
+      });
+      result.textContent = `HTTP ${response.status}\n${JSON.stringify(await response.json(), null, 2)}`;
+      await refresh();
+    } catch (error) {
+      result.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.querySelector('#refresh').addEventListener('click', refresh);
+  await refresh();
+</script>
+</html>

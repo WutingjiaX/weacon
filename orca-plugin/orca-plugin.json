@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "weacon-connector",
+  "name": "Weacon 连接器",
+  "version": "0.3.0",
+  "description": "把本机或已配对远端环境的 Orca Bot 注册到 Weacon 团队，可选启用注册人逐单审批的开发任务派发。",
+  "engines": { "orca": ">=1.4.294" },
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "panels": [
+      { "id": "connector", "title": "Weacon 连接器", "icon": "plug", "entry": "panel.html", "ui": "html" }
+    ],
+    "statusBarItems": [
+      { "id": "connections", "text": "Weacon", "icon": "plug", "tooltip": "Weacon 连接器" }
+    ]
+  },
+  "capabilities": [{ "kind": "storage:own" }, { "kind": "secrets:own" }]
+}

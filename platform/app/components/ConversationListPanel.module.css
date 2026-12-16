@@ -1,0 +1,82 @@
+.panel {
+  container-type: inline-size;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.list {
+  flex: 0 0 36%;
+  min-width: 220px;
+  overflow-y: auto;
+}
+
+.detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.detailBody {
+  container: conversation-detail / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A resizable drawer can be narrower than the mobile layout on a desktop. */
+.detailBody :global(.weacon-chat-header) {
+  flex-shrink: 0;
+}
+
+.detailBody :global(.weacon-chat-header .weacon-chat-model),
+.detailBody :global(.weacon-chat-header .weacon-chat-model .ant-tag),
+.detailBody :global(.weacon-chat-header .weacon-chat-model .ant-tag > span),
+.detailBody :global(.weacon-chat-header .weacon-chat-model-label) {
+  min-width: 0;
+  max-width: 100% !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container conversation-detail (max-width: 520px) {
+  .detailBody :global(.weacon-chat-header) {
+    gap: 4px !important;
+    padding-inline: 12px !important;
+  }
+
+  .detailBody :global(.weacon-chat-header .weacon-chat-devbox),
+  .detailBody :global(.weacon-chat-header .weacon-chat-provider-icon),
+  .detailBody :global(.weacon-chat-header .weacon-chat-provider-status),
+  .detailBody :global(.weacon-chat-header .weacon-chat-mode) {
+    display: none !important;
+  }
+
+  .detailBody :global(.weacon-chat-header .weacon-chat-identity) {
+    flex-basis: 30% !important;
+    min-width: 0 !important;
+  }
+}
+
+.panel .back {
+  display: none;
+}
+
+@container (max-width: 520px) {
+  .compact .list {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .compact:not(.selected) .detail,
+  .compact.selected .list {
+    display: none;
+  }
+
+  .compact.selected .back {
+    display: inline-flex;
+  }
+}

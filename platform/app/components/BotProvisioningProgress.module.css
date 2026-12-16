@@ -1,0 +1,113 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bot-progress-padding);
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bot-progress-gap);
+}
+
+.summaryIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  height: 36px;
+  font-size: 18px;
+}
+
+.summaryText {
+  min-width: 0;
+}
+
+.message {
+  margin-top: 4px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.qrPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bot-progress-gap);
+  padding-block: 8px;
+}
+
+.card {
+  border: 1px solid var(--bot-progress-border);
+  padding: var(--bot-progress-padding);
+}
+
+.progressHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.step {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--bot-progress-gap);
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.stepIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  height: 22px;
+  border: 1px solid;
+  border-radius: 50%;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.stepStatus {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.appId {
+  border-top: 1px solid var(--bot-progress-border);
+  padding-top: var(--bot-progress-gap);
+  margin-top: var(--bot-progress-gap);
+  overflow-wrap: anywhere;
+}
+
+.panel .spinner {
+  animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel .spinner { animation: none; }
+}

@@ -1,0 +1,25 @@
+packages:
+  - platform
+  - weacon-agent
+  - weacon-cli
+  - dashboard
+  - weacon-mac
+allowBuilds:
+  node-pty: true
+  protobufjs: false
+  sharp: false
+  '@parcel/watcher': false
+  esbuild: false
+minimumReleaseAgeExclude:
+  - '@next/env@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - next@16.5.2
+overrides:
+  postcss: 8.5.35

@@ -1,0 +1,482 @@
+.page {
+  height: 100%;
+  min-height: 0;
+  container: agent-page / inline-size;
+  background: var(--bx-bg-base);
+}
+
+.workspace {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.compactBar,
+.fileToolbar .fileToggle {
+  display: none;
+}
+
+.sidebar {
+  display: flex;
+  flex: 0 0 340px;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-end: 1px solid var(--bx-border-secondary);
+  background: var(--bx-bg-sider);
+}
+
+.search {
+  padding: 16px 16px 12px;
+}
+
+.search input::placeholder {
+  color: var(--bx-text-tertiary);
+  opacity: 1;
+}
+
+.groups {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 0 16px 16px;
+}
+
+.group + .group {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-block-start: 1px solid var(--bx-border-secondary);
+}
+
+.groupHeader {
+  margin-bottom: 8px;
+  padding-inline: 4px;
+}
+
+.groupLabel,
+.rowContent,
+.rowTitle,
+.rowMetadata,
+.identity,
+.nameRow,
+.detailHeading,
+.filePath {
+  min-width: 0;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--ant-font-size);
+  font-weight: 600;
+}
+
+.teamName,
+.rowMetadata,
+.readonly {
+  color: var(--bx-text-secondary);
+  font-size: var(--ant-font-size-sm);
+}
+
+.teamName,
+.agentName,
+.rowMetadata > span,
+.fileDirectory,
+.filename {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.groupActions {
+  flex-shrink: 0;
+}
+
+.rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  color: var(--bx-text-primary);
+  font: inherit;
+  line-height: 1.3;
+  text-align: start;
+}
+
+.row:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--bx-color-accent);
+  outline-offset: -2px;
+}
+
+.providerIcon,
+.detailIcon,
+.emptyIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--bx-border-secondary);
+  border-radius: var(--bx-radius-md);
+  background: var(--bx-bg-container);
+  color: var(--bx-text-primary);
+}
+
+.providerIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bx-radius-sm);
+}
+
+.detailIcon {
+  width: 48px;
+  height: 48px;
+  background: var(--bx-bg-subtle);
+}
+
+.rowContent {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.rowTitle,
+.rowMetadata,
+.readonly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agentName {
+  font-weight: 600;
+}
+
+.readonly {
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.rowMetadata time {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.searchMatch {
+  border-radius: var(--bx-radius-xs);
+  background: var(--bx-color-accent-soft);
+  color: inherit;
+}
+
+.listStatus {
+  padding: 8px 4px;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  container: agent-detail / inline-size;
+}
+
+.detailHeader {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 20px 24px 16px;
+  border-block-end: 1px solid var(--bx-border-secondary);
+  background: var(--bx-bg-container);
+}
+
+.detailHeading,
+.nameRow,
+.scopeLabel,
+.detailActions,
+.detailMetadata,
+.providerField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detailHeading {
+  flex: 1 1 240px;
+  gap: 12px;
+}
+
+.scopeLabel {
+  flex-wrap: wrap;
+  color: var(--bx-text-secondary);
+  font-size: var(--ant-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.scopeLabel :global(.ant-tag) {
+  margin-inline-end: 0;
+}
+
+.detailTitle {
+  margin: 0;
+  font-size: var(--ant-font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.detailActions {
+  flex-wrap: wrap;
+}
+
+.detailMetadata {
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  color: var(--bx-text-secondary);
+  font-size: var(--ant-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.providerField {
+  flex-wrap: wrap;
+}
+
+.providerField strong {
+  color: var(--bx-text-primary);
+  font-weight: 500;
+}
+
+.detailUpdate {
+  white-space: nowrap;
+}
+
+.unsaved {
+  color: var(--bx-color-warning);
+  font-weight: 500;
+}
+
+.muted,
+.fileDirectory {
+  color: var(--bx-text-secondary);
+}
+
+.fileWorkspace {
+  display: flex;
+  flex: 1;
+  min-height: 240px;
+  background: var(--bx-bg-container);
+}
+
+.fileExplorer,
+.fileContent {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fileExplorer {
+  flex: 0 0 220px;
+  border-inline-end: 1px solid var(--bx-border-secondary);
+  background: var(--bx-bg-subtle);
+}
+
+.fileContent {
+  flex: 1;
+}
+
+.fileToolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-block-end: 1px solid var(--bx-border-secondary);
+}
+
+.fileHeading {
+  margin: 0;
+  font-size: var(--ant-font-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fileHeading span {
+  margin-inline-start: 4px;
+  color: var(--bx-text-secondary);
+  font-size: var(--ant-font-size-sm);
+  font-weight: 400;
+}
+
+.fileTree {
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+}
+
+.fileTree :global(.ant-tree) {
+  background: transparent;
+}
+
+.filePath {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--bx-font-code);
+  font-size: var(--ant-font-size-sm);
+}
+
+.filePath > :global(.anticon) {
+  flex: none;
+  margin-inline-end: 4px;
+  color: var(--bx-text-secondary);
+}
+
+.filename {
+  font-weight: 600;
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.code {
+  height: 100%;
+}
+
+.editor :global(.cm-scroller) {
+  font-family: var(--bx-font-code);
+  font-size: var(--ant-font-size);
+  line-height: 1.7;
+}
+
+.editor :global(.cm-content),
+.editor :global(.cm-gutter) {
+  padding-block: 12px;
+}
+
+.editor :global(.cm-line) {
+  padding-inline: 12px;
+}
+
+.center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 100px;
+  padding: 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.emptyIcon {
+  width: 44px;
+  height: 44px;
+  font-size: var(--ant-font-size-xl);
+}
+
+@container agent-page (max-width: 720px) {
+  .workspace {
+    flex-direction: column;
+  }
+
+  .compactBar {
+    display: flex;
+    flex: none;
+    padding: 4px 8px;
+    border-block-end: 1px solid var(--bx-border-secondary);
+    background: var(--bx-bg-sider);
+  }
+
+  .sidebar {
+    display: none;
+    flex: none;
+    max-height: min(280px, 40%);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--bx-border-secondary);
+  }
+
+  .sidebar[data-open='true'] {
+    display: flex;
+  }
+}
+
+@container agent-detail (max-width: 540px) {
+  .detailHeader {
+    padding: 12px 16px;
+  }
+
+  .fileWorkspace {
+    flex-direction: column;
+  }
+
+  .fileExplorer {
+    flex: none;
+    border-inline-end: 0;
+  }
+
+  .fileHeading,
+  .fileExplorer:not([data-open='true']) .fileTree {
+    display: none;
+  }
+
+  .fileToolbar .fileToggle {
+    display: inline-flex;
+  }
+
+  .fileTree {
+    max-height: 164px;
+    border-block-end: 1px solid var(--bx-border-secondary);
+  }
+
+  .fileContent {
+    min-height: 160px;
+  }
+
+  .fileExplorer .fileToolbar {
+    flex-wrap: wrap;
+    padding-inline: 8px 12px;
+  }
+}
+
+.descriptionField {
+  display: grid;
+  flex: 0 0 100%;
+  min-width: 0;
+  gap: 4px;
+}
+
+.descriptionText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

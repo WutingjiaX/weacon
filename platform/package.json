@@ -1,0 +1,60 @@
+{
+  "name": "@weacon/weacon-platform",
+  "version": "0.0.1",
+  "description": "Self-hosted Weacon development workspace",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "test": "node --test --test-concurrency=4 bin/*.test.mjs",
+    "dev": "next dev --webpack -H 127.0.0.1 -p 4600",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@ant-design/nextjs-registry": "^1.3.0",
+    "@codemirror/commands": "6.10.4",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-markdown": "^6.5.0",
+    "@codemirror/language": "^6.12.4",
+    "@codemirror/legacy-modes": "^6.5.3",
+    "@codemirror/merge": "^6.12.2",
+    "@codemirror/state": "^6.7.1",
+    "@codemirror/view": "^6.43.6",
+    "@dagrejs/dagre": "2.0.4",
+    "@larksuiteoapi/node-sdk": "^1.73.0",
+    "@tanstack/react-virtual": "^3.14.6",
+    "@uiw/react-codemirror": "^4.25.11",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "@xyflow/react": "12.11.6",
+    "antd": "^6.5.0",
+    "codemirror": "^6.0.2",
+    "dayjs": "^1.11.21",
+    "jsonwebtoken": "^9.0.3",
+    "jszip": "^3.10.1",
+    "mysql2": "^3.22.3",
+    "next": "16.5.2",
+    "openid-client": "^6.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
+    "ws": "^8.21.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.14.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.5.0"
+  },
+  "license": "Apache-2.0"
+}

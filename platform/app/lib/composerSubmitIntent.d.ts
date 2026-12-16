@@ -1,0 +1,3 @@
+export function resolveComposerSubmitIntent(event: { key: string; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; repeat?: boolean; keyCode?: number; isComposing?: boolean; nativeEvent?: { isComposing?: boolean } }, expanded?: boolean): 'compose' | 'none' | 'ignore' | 'steer' | 'newline' | 'send';
+export function nativeSteeringMessageIds(events: readonly unknown[]): Set<string>;
+export function steeringDeliveryResponse(body: unknown, status: number, query?: boolean): { delivery: 'pending' | 'unknown' | 'accepted' | 'rejected'; messageId?: string; runId?: string; error?: string; nativeMessageId?: string };

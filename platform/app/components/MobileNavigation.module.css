@@ -1,0 +1,35 @@
+.navigation:global(.ant-menu-horizontal) {
+	line-height: 44px;
+}
+
+.navigation:global(.ant-menu-horizontal) > :global(.ant-menu-item),
+.navigation:global(.ant-menu-horizontal) > :global(.ant-menu-submenu) {
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	padding-inline: 0;
+	text-align: center;
+}
+
+/* Keep the label in the accessibility tree without reserving any row width.
+   Direct-child selectors deliberately exclude the portalled popup menus. */
+.navigation > :global(.ant-menu-item) > :global(.ant-menu-title-content),
+.navigation > :global(.ant-menu-submenu) > :global(.ant-menu-submenu-title) > :global(.ant-menu-title-content) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.navigation > :global(.ant-menu-submenu) > :global(.ant-menu-submenu-title) {
+	padding-inline: 0;
+}
+
+.navigation:global(.ant-menu-horizontal) > :global(.ant-menu-item)::after,
+.navigation:global(.ant-menu-horizontal) > :global(.ant-menu-submenu)::after {
+	inset-inline: 13px;
+}

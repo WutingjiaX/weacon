@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24.18.1
+          package-manager-cache: false
+      - name: Install Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tmux ripgrep mysql-server-core-8.0
+          npm install --global pnpm@11.13.1
+          pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm test
+      - run: pnpm run test:sql
+      - run: pnpm run build
+      - run: pnpm run build:dashboard
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test platform, device, OIDC and dashboard on MySQL 8.4
+        env:
+          WEACON_TEST_BROWSER: "1"
+        run: pnpm run test:integration
+      - name: Verify offline desktop shell and terminal bridge
+        env:
+          BROWSER: chromium
+        run: |
+          pnpm --filter @weacon/weacon-mac build
+          pnpm --filter @weacon/weacon-mac test:browser
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24.18.1
+          package-manager-cache: false
+      - name: Build and restart an isolated Compose installation
+        run: |
+          npm install --global pnpm@11.13.1
+          pnpm install --frozen-lockfile
+          pnpm run test:compose
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24.18.1
+          package-manager-cache: false
+      - name: Verify Swift, embedded runtime and app signature
+        env:
+          WEACON_DESKTOP_URL: https://work.example.test/weacon
+        run: |
+          npm install --global pnpm@11.13.1
+          pnpm install --frozen-lockfile
+          pnpm --filter @weacon/weacon-mac bundle
+          codesign --verify --deep --strict weacon-mac/build/Weacon.app

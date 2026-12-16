@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${WEACON_DB_DATABASE:-weacon}
+      MYSQL_USER: ${WEACON_DB_USER:-weacon}
+      MYSQL_PASSWORD: ${WEACON_DB_PASSWORD:?Run scripts/init.mjs first}
+      MYSQL_ROOT_PASSWORD: ${WEACON_DB_ROOT_PASSWORD:?Run scripts/init.mjs first}
+      MYSQL_ROOT_HOST: localhost
+    command: ["--default-time-zone=+00:00", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  platform:
+    build:
+      context: .
+      args:
+        URL_PREFIX: ${URL_PREFIX-weacon}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WEACON_BIND_HOST: 0.0.0.0
+      WEACON_PORT: "4600"
+      WEACON_DB_HOST: db
+      WEACON_DB_PORT: "3306"
+      WEACON_DB_ROOT_PASSWORD: ""
+      WEACON_DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "1"
+    ports:
+      - "127.0.0.1:${WEACON_PORT:-4600}:4600"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:

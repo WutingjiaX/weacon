@@ -1,0 +1,27 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--tree-toggle-size);
+  width: var(--tree-toggle-size);
+  height: var(--tree-toggle-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--bx-radius-xs);
+  transition: background-color var(--bx-dur-fast) var(--bx-ease-standard);
+}
+
+.button:hover {
+  background: var(--tree-toggle-hover);
+}
+
+.button:active {
+  background: var(--tree-toggle-active);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--tree-toggle-focus);
+  outline-offset: 1px;
+}

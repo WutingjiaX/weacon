@@ -1,0 +1,122 @@
+/* 登录页：宽屏左右分栏（品牌面板 + 登录卡），窄屏只保留登录卡。 */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* 品牌面板固定深色、不随主题切换，色值是本页局部常量。 */
+.brand {
+  --login-brand-bg: #0e0e0e;
+  --login-brand-text: #ededed;
+  --login-brand-strong: #ffffff;
+  --login-brand-muted: #ababab;
+  --login-brand-faint: #8f8f8f;
+  --login-brand-line: rgba(255, 255, 255, 0.045);
+  --login-brand-fill: rgba(255, 255, 255, 0.08);
+  --login-brand-ring: rgba(255, 255, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+  background: var(--login-brand-bg);
+  color: var(--login-brand-text);
+}
+
+/* 细网格和右上角的中性柔光。 */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(600px circle at 85% 10%, var(--login-brand-ring), transparent 60%),
+    linear-gradient(var(--login-brand-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--login-brand-line) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.6) 70%, transparent 100%);
+}
+
+.brandInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 40px 56px;
+  gap: 48px;
+}
+
+.headline.headline {
+  margin: 0 0 28px;
+  max-width: 560px;
+  color: var(--login-brand-strong);
+  font-size: 34px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.features {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--login-brand-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.features li :global(.anticon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--bx-radius-sm);
+  color: var(--login-brand-strong);
+  background: var(--login-brand-fill);
+  border: 1px solid var(--login-brand-ring);
+}
+
+.logoRing {
+  display: inline-flex;
+  border-radius: var(--bx-radius-md);
+  box-shadow: 0 0 0 1px var(--login-brand-ring);
+}
+
+.footnote.footnote {
+  color: var(--login-brand-faint);
+  font-size: 12px;
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  padding: 40px 32px 32px;
+  text-align: center;
+  border: 1px solid;
+  border-radius: var(--bx-radius-lg);
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    display: none;
+  }
+}

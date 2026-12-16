@@ -1,0 +1,42 @@
+# Ignore legacy plugin copies left by pre-migration CLI builds (no longer used).
+/weacon-cli/src/plugin-core/
+
+# Local browser checks and generated previews.
+/.playwright-cli/
+/output/
+
+# Dependencies (all workspace packages).
+node_modules/
+
+# Generated builds and caches.
+dist/
+.next/
+coverage/
+.turbo/
+.pnpm-store/
+*.tsbuildinfo
+
+# Local runtime logs and configuration.
+log/
+*.log
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# OS metadata.
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+*.tgz
+*.zip
+.weacon/
+.weacon-context/
+playwright-report/
+test-results/
+.weacon-runtime/
+*.sql.gz
+*.bundle
+*.tar.gz
+*.local

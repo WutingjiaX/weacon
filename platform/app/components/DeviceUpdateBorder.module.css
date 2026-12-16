@@ -1,0 +1,22 @@
+.border {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.border path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 600ms linear, stroke var(--bx-dur-slow) var(--bx-ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border path {
+    transition: none;
+  }
+}

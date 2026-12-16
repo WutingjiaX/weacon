@@ -1,0 +1,28 @@
+.surface {
+  min-width: 0;
+  border: 1px solid var(--composer-border);
+  box-shadow: var(--bx-shadow-sm);
+  transition:
+    border-color var(--bx-dur-fast) var(--bx-ease-standard),
+    box-shadow var(--bx-dur-base) var(--bx-ease-standard);
+}
+
+.surface:focus-within {
+  border-color: var(--bx-control-focus-border);
+  box-shadow: 0 0 0 3px var(--bx-control-focus-outline);
+}
+
+/* Borderless TextArea 仍会在 focus-visible 时绘制内轮廓，焦点统一交给外框。 */
+.surface :global(textarea.weacon-chat-composer),
+.surface :global(textarea.weacon-chat-composer:focus),
+.surface :global(textarea.weacon-chat-composer:focus-visible) {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .surface:focus-within {
+    border-color: Highlight;
+  }
+}

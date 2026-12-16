@@ -1,0 +1,16 @@
+{
+	"version": 2,
+	"fields": [
+		{ "key": "value", "label": "测试值", "type": "input", "required": true }
+	],
+	"actions": [
+		{
+			"key": "send",
+			"type": "webhook",
+			"label": "发送到测试 API",
+			"url": "https://weacon.example.test/devbox/webhook",
+			"query": { "source": "weacon", "value": "{{value.value}}" },
+			"includeForm": true
+		}
+	]
+}

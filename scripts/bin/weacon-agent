@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node "$(dirname "$0")/../../weacon-agent/dist/cli.js" "$@"
