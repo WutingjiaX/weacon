@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 336" width="1280" height="336" role="img" aria-labelledby="title description">
+  <title id="title">Weacon — One repo. Two agents. Your call.</title>
+  <desc id="description">The main branch splits into two worktrees. Codex works on fix/free-shipping while Claude Code works on fix/explicit-fallback.</desc>
+  <defs>
+    <linearGradient id="surface" x2="1" y2=".4">
+      <stop stop-color="#0c1119"/>
+      <stop offset="1" stop-color="#101824"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#38dcc0" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#38dcc0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dusk">
+      <stop stop-color="#9887ff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#9887ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.3" fill="#aec3d9" opacity=".22"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset=".37"/>
+      <stop offset=".65" stop-color="white"/>
+    </linearGradient>
+    <mask id="mesh"><rect width="1280" height="336" fill="url(#fade)"/></mask>
+    <clipPath id="frame"><rect width="1280" height="336" rx="24"/></clipPath>
+    <path id="upper" d="M713 168h34c70 0 44-70 120-70h40" pathLength="240"/>
+    <path id="lower" d="M713 168h34c70 0 44 70 120 70h40" pathLength="240"/>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif }
+      .branch { font: 19px "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+      .pulse { stroke-dasharray: 28 212; animation: travel 3.4s linear infinite }
+      @keyframes travel { from { stroke-dashoffset: 0 } to { stroke-dashoffset: -240 } }
+      @media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+    </style>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="336" fill="url(#surface)"/>
+    <ellipse cx="1050" cy="0" rx="570" ry="245" fill="url(#aura)"/>
+    <ellipse cx="1000" cy="350" rx="560" ry="215" fill="url(#dusk)"/>
+    <rect width="1280" height="336" fill="url(#grid)" mask="url(#mesh)"/>
+    <ellipse cx="129" cy="76" rx="119" ry="100" fill="url(#aura)"/>
+    <g stroke="#f4f8ff" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M70 90l29 87 30-67 30 67 29-87" stroke-width="18"/>
+      <g stroke-width="15">
+        <path d="M205 145h64a32 32 0 1 0-8 22"/>
+        <circle cx="324" cy="145" r="32"/>
+        <path d="M356 113v64M436 123a32 32 0 1 0 0 44"/>
+        <circle cx="490" cy="145" r="32"/>
+        <path d="M546 177v-64m0 29a29 29 0 0 1 58 0v35"/>
+      </g>
+    </g>
+    <circle cx="129" cy="76" r="10" fill="#78f4d2"/>
+    <text x="63" y="249" font-size="32" font-weight="500" letter-spacing="-.75" fill="#bac9d8">One repo. Two agents. <tspan fill="#87f3d9" font-weight="650">Your call.</tspan></text>
+    <g fill="none" stroke-linecap="round">
+      <g stroke-width="12" opacity=".075">
+        <use href="#upper" stroke="#5efad4"/>
+        <use href="#lower" stroke="#beabff"/>
+      </g>
+      <g stroke-width="3">
+        <use href="#upper" stroke="#4cae9c"/>
+        <use href="#lower" stroke="#9184d2"/>
+        <use href="#upper" class="pulse" stroke="#b6ffeb" stroke-dashoffset="-115" style="animation-delay:-1.63s"/>
+        <use href="#lower" class="pulse" stroke="#ece2ff" stroke-dashoffset="-90" style="animation-delay:-1.28s"/>
+      </g>
+    </g>
+    <circle cx="713" cy="168" r="17" fill="#0d1821" stroke="#3a505a" stroke-width="2"/>
+    <circle cx="713" cy="168" r="7" fill="#f3faff"/>
+    <text x="713" y="217" class="branch" fill="#cedae3" text-anchor="middle">main</text>
+    <g transform="translate(900 43)">
+      <rect width="322" height="110" rx="18" fill="#102325" stroke="#3d796f" stroke-width="1.6"/>
+      <circle cy="55" r="7" stroke="#102325" stroke-width="3" fill="#75efd0"/>
+      <path d="M40 28l-9 8 9 8m18-16 9 8-9 8m-6-21-6 26" fill="none" stroke="#82f2d5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="86" y="46" fill="#f2fffb" font-size="27" font-weight="650">Codex</text>
+      <text x="30" y="84" class="branch" fill="#87e2cd">fix/free-shipping</text>
+    </g>
+    <g transform="translate(900 183)">
+      <rect width="322" height="110" rx="18" fill="#1d1d34" stroke="#645b96" stroke-width="1.6"/>
+      <circle cy="55" r="7" stroke="#1d1d34" stroke-width="3" fill="#bdadff"/>
+      <path d="M33 26l12 11-12 11m19 0h14" fill="none" stroke="#c2b3ff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="86" y="46" fill="#fcfaff" font-size="27" font-weight="650">Claude Code</text>
+      <text x="30" y="84" class="branch" fill="#c4baff">fix/explicit-fallback</text>
+    </g>
+  </g>
+</svg>
